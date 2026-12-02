@@ -1,0 +1,200 @@
+openapi: 3.0.3
+info:
+  title: Booking Capacity API
+  version: 1.0.0
+servers:
+- url: http://localhost:8080
+security:
+- basicAuth: []
+paths:
+  /api/sessions:
+    get:
+      summary: List sessions
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Session'
+        '400':
+          description: Invalid input
+        '401':
+          description: Authentication required
+        '403':
+          description: Role denied
+        '404':
+          description: Resource not found
+        '409':
+          description: Conflict
+      parameters: &id001
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          default: 20
+          minimum: 1
+          maximum: 100
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          default: 0
+          minimum: 0
+    post:
+      summary: Create session (admin)
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '400':
+          description: Invalid input
+        '401':
+          description: Authentication required
+        '403':
+          description: Role denied
+        '404':
+          description: Resource not found
+        '409':
+          description: Conflict
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSession'
+  /api/sessions/{id}/bookings:
+    post:
+      summary: Book or waitlist caller; retry returns existing active booking
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        '400':
+          description: Invalid input
+        '401':
+          description: Authentication required
+        '403':
+          description: Role denied
+        '404':
+          description: Resource not found
+        '409':
+          description: Conflict
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/bookings:
+    get:
+      summary: List caller bookings
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Booking'
+        '400':
+          description: Invalid input
+        '401':
+          description: Authentication required
+        '403':
+          description: Role denied
+        '404':
+          description: Resource not found
+        '409':
+          description: Conflict
+      parameters: *id001
+  /api/bookings/{id}:
+    delete:
+      summary: Cancel caller booking and promote waiting customer
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        '400':
+          description: Invalid input
+        '401':
+          description: Authentication required
+        '403':
+          description: Role denied
+        '404':
+          description: Resource not found
+        '409':
+          description: Conflict
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+  schemas:
+    Session:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        startsAt:
+          type: string
+          format: date-time
+        capacity:
+          type: integer
+    CreateSession:
+      type: object
+      required:
+      - title
+      - startsAt
+      - capacity
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        startsAt:
+          type: string
+          format: date-time
+          description: Must be in the future
+        capacity:
+          type: integer
+          minimum: 1
+          maximum: 10000
+    Booking:
+      type: object
+      properties:
+        id:
+          type: string
+        sessionId:
+          type: string
+        username:
+          type: string
+        status:
+          type: string
+          enum:
+          - CONFIRMED
+          - WAITLISTED
+          - CANCELLED
+        createdAt:
+          type: string
+          format: date-time

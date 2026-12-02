@@ -1,0 +1,11 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:booking;MODE=Oracle;DATABASE_TO_UPPER=false;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  mvc:
+    problemdetails:
+      enabled: true
+app:
+  admin-password: test-admin-password
+  member-password: test-member-password
